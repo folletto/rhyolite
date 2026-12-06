@@ -49,6 +49,9 @@ func TestAppendsAcrossRestartInSameMonth(t *testing.T) {
 	w, _ := newWithClock(dir, c.now)
 	w.Log("one")
 	w.Close()
+	// The month of an existing file comes from its mtime, so match the fake
+	// clock; otherwise the test depends on today's date.
+	os.Chtimes(filepath.Join(dir, "rhyolite.log"), c.t, c.t)
 	w, _ = newWithClock(dir, c.now)
 	w.Log("two")
 	w.Close()
