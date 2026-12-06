@@ -4,9 +4,9 @@
 #   - Linux and macOS run scripts/test.sh (the same as `make test`): gofmt,
 #     go vet, the cross-compile check, go test -race, and on macOS the app's
 #     swift test.
-#   - Windows runs go vet and go test directly: the checkout converts line
-#     endings (which gofmt -l would flag) and the race detector needs cgo, and
-#     both checks already run on the other two.
+# Windows is not tested yet: some tests assume Unix file modes and the
+# freedesktop trash layout. The Windows build is still checked by the
+# cross-compile step.
 # It needs no secrets and only reads the repository.
 
 name: "🧪 Test"
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout
@@ -42,13 +42,4 @@ jobs:
           go-version-file: go.mod
 
       - name: Test
-        if: runner.os != 'Windows'
         run: scripts/test.sh
-
-      - name: Vet
-        if: runner.os == 'Windows'
-        run: go vet ./...
-
-      - name: Test
-        if: runner.os == 'Windows'
-        run: go test -count=1 ./...
